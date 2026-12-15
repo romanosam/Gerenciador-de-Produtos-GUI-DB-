@@ -1,0 +1,9 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Banco de dados local (criado automaticamente ao executar o app)
+*.db
+*.sqlite3

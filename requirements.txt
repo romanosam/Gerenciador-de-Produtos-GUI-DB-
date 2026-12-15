@@ -1,2 +1,3 @@
-Faker>=18.9.0
+# O aplicativo usa apenas a biblioteca padrão do Python (tkinter + sqlite3).
+# Dependência opcional, necessária só para criar a tabela em PostgreSQL com cria_tabela.py:
 psycopg2-binary>=2.9.7

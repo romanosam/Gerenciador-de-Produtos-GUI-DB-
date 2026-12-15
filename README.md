@@ -1,108 +1,104 @@
 # Gerenciador de Produtos (GUI + DB)
 
-Breve aplicação GUI em Tkinter que usa um adaptador leve (`AppBD`) para armazenar
-produtos (id, nome, preço). O projeto foi organizado para funcionar com SQLite
-local por padrão e pode ser adaptado para PostgreSQL quando variáveis de
-ambiente forem fornecidas.
+Aplicação desktop em **Python** com interface gráfica em **Tkinter** para cadastro de produtos (código, nome e preço), com persistência em **SQLite**. Implementa um CRUD completo: criar, listar, editar e excluir produtos.
 
-**Principais arquivos**
-- `AppGUI.py` — interface gráfica (Tkinter). Executa o CRUD (criar, ler, editar, excluir).
-- `AppBD.py` — adaptador de banco de dados (por padrão usa SQLite `produtos.db`).
-- `cria_tabela.py` — cria a tabela `produtos`. Detecta Postgres via `PGHOST` ou usa SQLite.
-- `gerar_dados.py` — (opcional) gerador de dados com Faker (ver notas).
+## ✨ Funcionalidades
 
-**Requisitos**
-- Python 3.8+ (testado em 3.13). Tkinter vem com CPython (Windows). 
-- Virtualenv recomendado.
+- Cadastro de produtos com nome e preço
+- Listagem em tabela (`ttk.Treeview`)
+- Edição e exclusão de registros selecionados
+- Banco SQLite criado automaticamente na primeira execução
+- Script opcional para criar a tabela em **PostgreSQL**
 
-**Dependências Python**
-- `Faker` — usado por `gerar_dados.py` (opcional).
-- `psycopg2-binary` — opcional, só se for usar Postgres diretamente.
+## 🛠️ Tecnologias
 
-Um `requirements.txt` de exemplo acompanha o projeto.
+- Python 3.8+ (testado no 3.13)
+- Tkinter (interface gráfica)
+- SQLite (`sqlite3`, biblioteca padrão)
+- PostgreSQL via `psycopg2` (opcional)
 
-**Configuração (PowerShell / Windows)**
+## 📁 Estrutura
 
-1. Abra PowerShell na pasta do projeto:
+| Arquivo | Descrição |
+|---|---|
+| `AppGUI.py` | Interface gráfica e ponto de entrada da aplicação |
+| `AppBD.py` | Camada de acesso a dados (CRUD em SQLite) |
+| `cria_tabela.py` | Cria a tabela `produtos` em SQLite ou PostgreSQL |
+| `requirements.txt` | Dependência opcional para PostgreSQL |
 
-```pwsh
-cd "C:/Users/samuq/OneDrive/Área de Trabalho/Pynthon testes"
+## 🚀 Como executar
+
+1. Clone o repositório:
+
+   ```bash
+   git clone https://github.com/romanosam/Gerenciador-de-Produtos-GUI-DB-.git
+   cd Gerenciador-de-Produtos-GUI-DB-
+   ```
+
+2. (Opcional) Crie um ambiente virtual:
+
+   ```bash
+   python -m venv .venv
+   # Windows
+   .venv\Scripts\activate
+   # Linux / macOS
+   source .venv/bin/activate
+   ```
+
+3. Execute a aplicação:
+
+   ```bash
+   python AppGUI.py
+   ```
+
+O arquivo `produtos.db` é criado automaticamente na pasta do projeto. O app usa apenas a biblioteca padrão do Python, então não é preciso instalar dependências para rodar com SQLite.
+
+> No Linux, pode ser necessário instalar o Tkinter separadamente (ex.: `sudo apt install python3-tk`).
+
+### Popular com dados de exemplo
+
+Para inserir 5 produtos de exemplo quando a tabela estiver vazia:
+
+```bash
+python AppBD.py
 ```
 
-2. Crie e ative um venv (se ainda não existir):
+## 🐘 Usando PostgreSQL (opcional)
 
-```pwsh
-python -m venv .venv
-& "./.venv/Scripts/Activate.ps1"
-```
+O script `cria_tabela.py` cria a tabela em PostgreSQL quando a variável `PGHOST` está definida; caso contrário, usa SQLite.
 
-3. Instale dependências (recomendado):
+```bash
+pip install -r requirements.txt
 
-```pwsh
-python -m pip install -r requirements.txt
-```
-
-**Criar a tabela**
-- Para criar a tabela usando o banco SQLite local (padrão):
-
-```pwsh
+# Linux / macOS
+export PGHOST=127.0.0.1 PGPORT=5432 PGUSER=postgres PGPASSWORD=sua_senha PGDATABASE=postgres
 python cria_tabela.py
 ```
 
-- Para forçar criação em um arquivo SQLite específico:
+No PowerShell, defina as variáveis com `$env:PGHOST = '127.0.0.1'` (e assim por diante).
 
-```pwsh
-python cria_tabela.py --sqlite meus_produtos.db
+Para testar rapidamente com Docker:
+
+```bash
+docker run --name pg-local -e POSTGRES_PASSWORD=sua_senha -p 5432:5432 -d postgres:15
 ```
 
-- Para criar a tabela em um servidor PostgreSQL (exige `psycopg2-binary` e servidor ativo):
+Outras opções do script:
 
-```pwsh
-$env:PGHOST = '127.0.0.1'
-$env:PGPORT = '5432'
-$env:PGUSER = 'postgres'
-$env:PGPASSWORD = 'senha123'
-$env:PGDATABASE = 'postgres'
-python cria_tabela.py
+```bash
+python cria_tabela.py --sqlite meus_produtos.db   # força um arquivo SQLite específico
+python cria_tabela.py --drop                      # apaga e recria a tabela (remove os dados)
 ```
 
-Ou execute via Docker (rápido para testar):
+> A interface gráfica (`AppGUI.py`) usa SQLite. O suporte a PostgreSQL está, por enquanto, apenas no script de criação da tabela.
 
-```pwsh
-# Iniciar container Postgres (exemplo)
-docker run --name pg-local -e POSTGRES_PASSWORD=senha123 -e POSTGRES_USER=postgres -e POSTGRES_DB=postgres -p 5432:5432 -d postgres:15
+## 🔧 Solução de problemas
 
-# Depois, criar tabela usando as variáveis de ambiente conforme acima
-```
+- **`ModuleNotFoundError: No module named 'psycopg2'`**: rode `pip install -r requirements.txt` ou use SQLite.
+- **`Connection refused` ao usar PostgreSQL**: verifique se o servidor está em execução (ou suba o container Docker acima).
 
-**Executar a GUI**
+## 🗺️ Próximos passos
 
-```pwsh
-python AppGUI.py
-```
-
-Use os botões na interface para inserir/editar/excluir produtos.
-
-**Gerar dados falsos**
-- O arquivo `gerar_dados.py` usa `Faker` e atualmente espera um módulo `conectar.py`.
-- Para popular rapidamente a tabela em SQLite, você pode executar o `AppBD.py` direto (ele insere amostras se a tabela estiver vazia):
-
-```pwsh
-python -c "from AppBD import AppBD; db=AppBD('produtos.db'); print(db.selecionar_dados()); db.close()"
-```
-
-Ou modifique `gerar_dados.py` para importar `AppBD` e chamar `inserir_dados(nome, preco)` em vez de `conectar`.
-
-**Solução de problemas**
-- Erro `ModuleNotFoundError: No module named 'psycopg2'`: instale `psycopg2-binary` ou use SQLite.
-- Erro `OperationalError: connection to server at "127.0.0.1" ... Connection refused`: o Postgres não está em execução na máquina. Verifique serviços do Windows ou execute um container Docker.
-- `docker: The term 'docker' is not recognized`: instale Docker Desktop e reinicie o PowerShell.
-
-**Extensões possíveis**
-- Adaptar `AppBD` para detectar automaticamente uma URL/DSN e conectar ao Postgres.
-- Melhorar validação de entradas, adicionar pesquisa e paginação na GUI.
-
-Se quiser, eu posso: criar uma versão de `gerar_dados.py` que usa `AppBD`, adicionar `requirements.txt` (já incluído) ou adaptar `AppBD` para usar Postgres quando for detectado um DSN.
-
----
-Arquivo criado automaticamente pelo assistente. Sinta-se livre para editar e personalizar.
+- Adaptar `AppBD` para conectar ao PostgreSQL quando houver configuração
+- Validação de entradas, busca e paginação na interface
+- Testes automatizados para a camada de dados

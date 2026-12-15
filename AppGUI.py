@@ -1,5 +1,5 @@
 import tkinter as tk
-from tkinter import ttk
+from tkinter import ttk, messagebox
 from AppBD import AppBD
 
 
@@ -88,12 +88,15 @@ class PrincipalBD:
         nome = self.txtnome.get().strip()
         preco_text = self.txtpreco.get().strip()
         if not nome or not preco_text:
-            tk.messagebox.showwarning('Aviso', 'Preencha nome e preço antes de salvar.')
+            messagebox.showwarning('Aviso', 'Preencha nome e preço antes de salvar.')
             return
         try:
             preco = float(preco_text)
         except ValueError:
-            tk.messagebox.showerror('Erro', 'Preço inválido. Use um número, ex: 12.50')
+            messagebox.showerror('Erro', 'Preço inválido. Use um número, ex: 12.50')
+            return
+        if preco < 0:
+            messagebox.showerror('Erro', 'O preço não pode ser negativo.')
             return
 
         if self.edicao_id is None:
@@ -109,7 +112,7 @@ class PrincipalBD:
         # enable editing of selected
         selected = self.tree.focus()
         if not selected:
-            tk.messagebox.showinfo('Info', 'Selecione um registro para editar.')
+            messagebox.showinfo('Info', 'Selecione um registro para editar.')
             return
         values = self.tree.item(selected, 'values')
         self.edicao_id = values[0]
@@ -118,7 +121,7 @@ class PrincipalBD:
     def excluir(self):
         selected = self.tree.focus()
         if not selected:
-            tk.messagebox.showinfo('Info', 'Selecione um registro para excluir.')
+            messagebox.showinfo('Info', 'Selecione um registro para excluir.')
             return
         values = self.tree.item(selected, 'values')
         rid = values[0]
@@ -143,16 +146,3 @@ if __name__ == '__main__':
     db = AppBD('produtos.db')
     app = PrincipalBD(root, db)
     root.mainloop()
-
-
-
-
-
-
-
-
-
-
-
-
-

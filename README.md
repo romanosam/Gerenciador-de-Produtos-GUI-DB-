@@ -1,108 +1,77 @@
-# Gerenciador de Produtos (GUI + DB)
+# Gerenciador de Produtos (GUI + banco de dados)
 
-Breve aplicação GUI em Tkinter que usa um adaptador leve (`AppBD`) para armazenar
-produtos (id, nome, preço). O projeto foi organizado para funcionar com SQLite
-local por padrão e pode ser adaptado para PostgreSQL quando variáveis de
-ambiente forem fornecidas.
+Aplicativo desktop em Python com interface gráfica Tkinter para cadastrar, editar, listar e excluir produtos (código, nome e preço). O acesso ao banco fica isolado na classe `AppBD`, que usa SQLite, então não há nada para instalar além do próprio Python.
 
-**Principais arquivos**
-- `AppGUI.py` — interface gráfica (Tkinter). Executa o CRUD (criar, ler, editar, excluir).
-- `AppBD.py` — adaptador de banco de dados (por padrão usa SQLite `produtos.db`).
-- `cria_tabela.py` — cria a tabela `produtos`. Detecta Postgres via `PGHOST` ou usa SQLite.
-- `gerar_dados.py` — (opcional) gerador de dados com Faker (ver notas).
+![Python](https://img.shields.io/badge/python-3.8%2B-3776AB)
+![CI](https://github.com/romanosam/Gerenciador-de-Produtos-GUI-DB-/actions/workflows/ci.yml/badge.svg)
+![Licença](https://img.shields.io/badge/licen%C3%A7a-MIT-green)
 
-**Requisitos**
-- Python 3.8+ (testado em 3.13). Tkinter vem com CPython (Windows). 
-- Virtualenv recomendado.
+## Funcionalidades
 
-**Dependências Python**
-- `Faker` — usado por `gerar_dados.py` (opcional).
-- `psycopg2-binary` — opcional, só se for usar Postgres diretamente.
+- CRUD completo de produtos: **Novo**, **Salvar**, **Editar**, **Excluir** e **Limpar campos**.
+- Lista de produtos em uma tabela (`ttk.Treeview`); ao selecionar uma linha, os campos são preenchidos.
+- Validação na tela: nome e preço obrigatórios, preço numérico e não negativo.
+- Persistência em SQLite (`produtos.db`), criado automaticamente na primeira execução.
+- Consultas SQL parametrizadas, sem concatenar texto do usuário.
+- Script para popular o banco com produtos de exemplo e script para criar a tabela em SQLite ou PostgreSQL.
 
-Um `requirements.txt` de exemplo acompanha o projeto.
+## Como executar
 
-**Configuração (PowerShell / Windows)**
+Requisitos: Python 3.8 ou superior (testado no 3.13) com Tkinter. No Windows e no macOS o Tkinter já vem com o Python; no Ubuntu/Debian instale com `sudo apt install python3-tk`.
 
-1. Abra PowerShell na pasta do projeto:
-
-```pwsh
-cd "C:/Users/samuq/OneDrive/Área de Trabalho/Pynthon testes"
-```
-
-2. Crie e ative um venv (se ainda não existir):
-
-```pwsh
-python -m venv .venv
-& "./.venv/Scripts/Activate.ps1"
-```
-
-3. Instale dependências (recomendado):
-
-```pwsh
-python -m pip install -r requirements.txt
-```
-
-**Criar a tabela**
-- Para criar a tabela usando o banco SQLite local (padrão):
-
-```pwsh
-python cria_tabela.py
-```
-
-- Para forçar criação em um arquivo SQLite específico:
-
-```pwsh
-python cria_tabela.py --sqlite meus_produtos.db
-```
-
-- Para criar a tabela em um servidor PostgreSQL (exige `psycopg2-binary` e servidor ativo):
-
-```pwsh
-$env:PGHOST = '127.0.0.1'
-$env:PGPORT = '5432'
-$env:PGUSER = 'postgres'
-$env:PGPASSWORD = 'senha123'
-$env:PGDATABASE = 'postgres'
-python cria_tabela.py
-```
-
-Ou execute via Docker (rápido para testar):
-
-```pwsh
-# Iniciar container Postgres (exemplo)
-docker run --name pg-local -e POSTGRES_PASSWORD=senha123 -e POSTGRES_USER=postgres -e POSTGRES_DB=postgres -p 5432:5432 -d postgres:15
-
-# Depois, criar tabela usando as variáveis de ambiente conforme acima
-```
-
-**Executar a GUI**
-
-```pwsh
+```bash
+git clone https://github.com/romanosam/Gerenciador-de-Produtos-GUI-DB-.git
+cd Gerenciador-de-Produtos-GUI-DB-
 python AppGUI.py
 ```
 
-Use os botões na interface para inserir/editar/excluir produtos.
+Para começar com alguns produtos de exemplo, rode antes:
 
-**Gerar dados falsos**
-- O arquivo `gerar_dados.py` usa `Faker` e atualmente espera um módulo `conectar.py`.
-- Para popular rapidamente a tabela em SQLite, você pode executar o `AppBD.py` direto (ele insere amostras se a tabela estiver vazia):
-
-```pwsh
-python -c "from AppBD import AppBD; db=AppBD('produtos.db'); print(db.selecionar_dados()); db.close()"
+```bash
+python gerar_dados.py          # insere 10 produtos em produtos.db
+python gerar_dados.py 25       # ou escolha a quantidade
 ```
 
-Ou modifique `gerar_dados.py` para importar `AppBD` e chamar `inserir_dados(nome, preco)` em vez de `conectar`.
+## Estrutura do projeto
 
-**Solução de problemas**
-- Erro `ModuleNotFoundError: No module named 'psycopg2'`: instale `psycopg2-binary` ou use SQLite.
-- Erro `OperationalError: connection to server at "127.0.0.1" ... Connection refused`: o Postgres não está em execução na máquina. Verifique serviços do Windows ou execute um container Docker.
-- `docker: The term 'docker' is not recognized`: instale Docker Desktop e reinicie o PowerShell.
+| Arquivo | Papel |
+| --- | --- |
+| `AppGUI.py` | Interface gráfica (Tkinter) e regras de validação da tela |
+| `AppBD.py` | Adaptador de banco de dados em SQLite (`criar_tabela`, `selecionar_dados`, `inserir_dados`, `atualizar_dados`, `excluir_dados`) |
+| `cria_tabela.py` | Cria a tabela `produtos` em SQLite ou, se `PGHOST` estiver definido, em PostgreSQL |
+| `gerar_dados.py` | Insere produtos de exemplo usando o `AppBD` |
+| `tests/` | Testes automatizados do banco e dos scripts |
 
-**Extensões possíveis**
-- Adaptar `AppBD` para detectar automaticamente uma URL/DSN e conectar ao Postgres.
-- Melhorar validação de entradas, adicionar pesquisa e paginação na GUI.
+A separação entre `AppGUI` e `AppBD` mantém a tela sem nenhum SQL: para trocar o banco, basta uma nova classe com os mesmos métodos.
 
-Se quiser, eu posso: criar uma versão de `gerar_dados.py` que usa `AppBD`, adicionar `requirements.txt` (já incluído) ou adaptar `AppBD` para usar Postgres quando for detectado um DSN.
+## Banco de dados
 
----
-Arquivo criado automaticamente pelo assistente. Sinta-se livre para editar e personalizar.
+A tabela `produtos` tem `id` (chave primária automática), `nome` (obrigatório) e `preco`.
+
+O `cria_tabela.py` também cria a tabela em PostgreSQL, lendo as variáveis de ambiente `PGHOST`, `PGPORT`, `PGUSER`, `PGPASSWORD` e `PGDATABASE` (exige `pip install -r requirements.txt`). A interface, por enquanto, usa apenas o SQLite do `AppBD`.
+
+```bash
+python cria_tabela.py                     # SQLite em produtos.db
+python cria_tabela.py --sqlite outro.db   # SQLite em outro arquivo
+python cria_tabela.py --drop              # recria a tabela (apaga os dados!)
+```
+
+## Testes
+
+Os testes usam apenas a biblioteca padrão (`unittest`) e bancos temporários:
+
+```bash
+python -m unittest discover -s tests -t . -v
+```
+
+Eles rodam automaticamente no GitHub Actions a cada push, em várias versões do Python.
+
+## Próximos passos
+
+- Fazer o `AppBD` falar também com PostgreSQL, escolhendo o banco por variável de ambiente.
+- Campo de busca e ordenação na tabela.
+- Campo de quantidade em estoque.
+
+## Licença
+
+Distribuído sob a licença MIT. Veja o arquivo [LICENSE](LICENSE).

@@ -25,7 +25,7 @@ class CriaTabelaTest(unittest.TestCase):
 
     def test_cria_tabela_com_as_colunas_esperadas(self):
         cria_tabela.create_in_sqlite(self.caminho)
-        self.assertEqual(self.colunas(), ["id", "nome", "preco"])
+        self.assertEqual(self.colunas(), ["id", "nome", "preco", "quantidade"])
 
     def test_pode_ser_executado_duas_vezes_sem_apagar_dados(self):
         cria_tabela.create_in_sqlite(self.caminho)
@@ -61,7 +61,7 @@ class GerarDadosTest(unittest.TestCase):
             db.close()
         self.assertEqual(inseridos, 7)
         self.assertEqual(len(linhas), 7)
-        self.assertTrue(all(preco > 0 for _, _, preco in linhas))
+        self.assertTrue(all(preco > 0 and estoque >= 0 for _, _, estoque, preco in linhas))
 
     def test_mesma_semente_gera_os_mesmos_dados(self):
         with tempfile.TemporaryDirectory() as pasta:

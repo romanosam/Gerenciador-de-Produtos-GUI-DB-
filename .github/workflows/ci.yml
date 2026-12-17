@@ -19,3 +19,37 @@ jobs:
         run: python -m compileall -q .
       - name: Rodar os testes
         run: python -m unittest discover -s tests -t . -v
+
+  contrato:
+    name: Contrato com a API em Java
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: romanosam/Projeto-API-para-Java
+          path: api-java
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+          cache-dependency-path: api-java/pom.xml
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Subir a API
+        working-directory: api-java
+        run: |
+          mvn -B -q -DskipTests package
+          nohup java -jar target/*.jar > ../api.log 2>&1 &
+          for i in $(seq 60); do
+            curl -sf http://localhost:8080/actuator/health && exit 0
+            sleep 2
+          done
+          cat ../api.log
+          exit 1
+      - name: Testar o app desktop contra a API
+        env:
+          PRODUTOS_API_URL_TESTE: http://localhost:8080
+        run: python -m unittest tests.test_contrato_api_java -v

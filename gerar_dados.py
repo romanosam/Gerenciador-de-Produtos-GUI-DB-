@@ -26,7 +26,8 @@ def gerar(db: AppBD, quantidade: int = 10, semente=None) -> int:
     for _ in range(quantidade):
         nome = f"{aleatorio.choice(ITENS)} {aleatorio.choice(VARIACOES)}"
         preco = round(aleatorio.uniform(9.9, 999.9), 2)
-        db.inserir_dados(nome, preco)
+        estoque = aleatorio.randint(0, 50)
+        db.inserir_dados(nome, preco, estoque)
     return quantidade
 
 

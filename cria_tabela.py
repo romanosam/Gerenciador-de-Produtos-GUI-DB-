@@ -27,7 +27,8 @@ PG_DDL = """
 CREATE TABLE IF NOT EXISTS produtos (
     id SERIAL PRIMARY KEY,
     nome VARCHAR(255) NOT NULL,
-    preco NUMERIC(10,2) NOT NULL
+    preco NUMERIC(10,2) NOT NULL,
+    quantidade INTEGER NOT NULL DEFAULT 0
 );
 """
 
@@ -35,7 +36,8 @@ SQLITE_DDL = """
 CREATE TABLE IF NOT EXISTS produtos (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     nome TEXT NOT NULL,
-    preco REAL NOT NULL
+    preco REAL NOT NULL,
+    quantidade INTEGER NOT NULL DEFAULT 0
 );
 """
 
